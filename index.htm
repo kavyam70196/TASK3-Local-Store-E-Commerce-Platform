@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>KMG Cart — Colorful</title>
+<style>
+  :root{
+    --bg:#f7fbff;
+    --card:#ffffff;
+    --muted:#6b7280;
+    --accent:#0ea5a9;
+    --accent-2:#7c3aed;
+    --accent-3:#f97316;
+    --success:#16a34a;
+    --danger:#ef4444;
+    --glass: rgba(255,255,255,0.6);
+    --shadow: 0 6px 18px rgba(16,24,40,0.08);
+  }
+  *{box-sizing:border-box}
+  body{font-family:Inter,ui-sans-serif,system-ui,Arial,Helvetica,sans-serif;background:linear-gradient(135deg,var(--bg),#eef6ff);margin:0;color:#0f172a}
+  header{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:white;padding:14px 16px;display:flex;align-items:center;justify-content:space-between}
+  header h1{margin:0;font-size:20px;letter-spacing:0.2px}
+  .page{display:none;padding:18px 16px 90px}
+  .page.active{display:block}
+  .card{background:var(--card);border-radius:12px;padding:12px;box-shadow:var(--shadow);}
+  .products{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-top:12px}
+  .product{border-radius:12px;padding:10px;background:linear-gradient(180deg,rgba(255,255,255,0.9),var(--card));text-align:center;box-shadow:0 4px 12px rgba(2,6,23,0.06)}
+  .product img{width:100%;height:140px;object-fit:cover;border-radius:10px}
+  .product h3{margin:10px 0 6px;font-size:16px}
+  .product p{margin:0;color:var(--muted)}
+  button{border:0;background:var(--accent);color:white;padding:8px 12px;border-radius:10px;cursor:pointer}
+  .cart-btn{background:linear-gradient(90deg,var(--accent-2),var(--accent))}
+  .buy-btn{background:linear-gradient(90deg,var(--accent-3),#fb923c)}
+  .small-muted{color:var(--muted);font-size:13px}
+  input{width:100%;padding:10px;border-radius:8px;border:1px solid #e6eef8;margin-bottom:10px}
+  .nav-btns{text-align:center;margin-top:14px}
+  .tracking-step{margin:8px 0;padding:12px;border-left:4px solid var(--accent);background:linear-gradient(90deg,rgba(255,255,255,0.6),var(--glass));border-radius:8px}
+  .tracking-step.done{border-color:var(--success);color:var(--success)}
+  .confetti{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:999;display:none}
+
+  /* bottom nav */
+  .bottom-nav{position:fixed;left:12px;right:12px;bottom:14px;background:linear-gradient(180deg,rgba(255,255,255,0.9),var(--card));border-radius:16px;padding:8px;display:flex;justify-content:space-around;box-shadow:0 10px 30px rgba(2,6,23,0.08);z-index:1000}
+  .bottom-nav div{flex:1;text-align:center;padding:6px 8px;color:#0f172a;cursor:pointer;border-radius:10px}
+  .bottom-nav div.active{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:white;font-weight:600}
+  .bottom-nav span{display:block;font-size:18px}
+
+  /* menu categories */
+  .categories{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:12px}
+  .category{background:linear-gradient(180deg,rgba(255,255,255,0.95),var(--card));padding:12px;border-radius:12px;text-align:center;box-shadow:0 6px 18px rgba(2,6,23,0.04);cursor:pointer}
+
+  /* cart list */
+  .cart-list{margin-top:12px}
+  .cart-item{display:flex;align-items:center;justify-content:space-between;padding:10px;background:var(--card);border-radius:10px;margin-bottom:10px;box-shadow:0 4px 12px rgba(2,6,23,0.03)}
+  .item-left{display:flex;gap:10px;align-items:center}
+  .item-left img{width:56px;height:56px;border-radius:8px;object-fit:cover}
+  .qty-controls{display:flex;align-items:center;gap:8px}
+  .qty-controls button{width:30px;height:30px;border-radius:6px;background:#f1f5f9;border:0;cursor:pointer}
+  .total-row{display:flex;justify-content:space-between;padding:12px;background:linear-gradient(90deg,rgba(255,255,255,0.8),var(--card));border-radius:10px;font-weight:700}
+
+  /* account tabs */
+  .account-tabs, .payment-tabs{display:flex;gap:8px;margin-bottom:12px}
+  .account-tabs button, .payment-tabs button{flex:1;padding:10px;border-radius:10px;border:0;background:#eef2ff;cursor:pointer}
+  .account-tabs button.active, .payment-tabs button.active{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:white}
+  .list{list-style:none;padding:0;margin:0}
+  .list li{background:var(--card);padding:10px;border-radius:8px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+
+  /* login */
+  .login-card{max-width:420px;margin:24px auto;padding:18px;border-radius:12px}
+  .muted{color:var(--muted)}
+  @media(min-width:900px){.page{padding:28px 120px 120px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🛒 KMG Cart</h1>
+  <div class="cart-icon">🛒 <strong id="cart-count">0</strong></div>
+</header>
+
+<!-- Page 0: Login -->
+<section class="page" id="page0">
+  <div class="login-card card">
+    <h2 style="margin-top:0">Welcome</h2>
+    <p class="muted">Quick login to continue shopping</p>
+    <input id="loginName" placeholder="Full name" />
+    <input id="loginPhone" placeholder="Phone number" />
+    <div style="display:flex;gap:8px">
+      <button onclick="doLogin()" style="flex:1">Continue</button>
+      <button onclick="skipLogin()" style="flex:1;background:#f3f4f6;color:#0f172a">Skip</button>
+    </div>
+  </div>
+</section>
+
+<!-- Page 1: Products -->
+<section class="page" id="page1">
+  <h2>Products</h2>
+  <div class="products" id="product-list"></div>
+  <div class="nav-btns">
+    <button onclick="showPage(8)">Go to Cart</button>
+  </div>
+</section>
+
+<!-- Page 2: Checkout (Customer Details) -->
+<section class="page" id="page2">
+  <h2>Customer Details</h2>
+  <div class="card">
+    <input type="text" id="fname" placeholder="First Name">
+    <input type="text" id="lname" placeholder="Last Name">
+    <input type="text" id="address" placeholder="Address">
+    <input type="text" id="landmark" placeholder="Landmark">
+    <input type="text" id="pincode" placeholder="Pincode">
+    <input type="text" id="phone" placeholder="Phone Number">
+    <div class="nav-btns">
+      <button onclick="showPage(8)" style="background:#f1f5f9;color:#0f172a">Back to Cart</button>
+      <button onclick="showPage(3)">Next: Payment</button>
+    </div>
+  </div>
+</section>
+
+<!-- Page 3: Payment -->
+<section class="page" id="page3">
+  <h2>Payment Options</h2>
+  <div class="card">
+    <div class="payment-tabs">
+      <button id="tabCOD" class="active" onclick="switchPaymentTab('COD')">Cash on Delivery</button>
+      <button id="tabUPI" onclick="switchPaymentTab('UPI')">UPI (GPay, PhonePe)</button>
+      <button id="tabHDFC" onclick="switchPaymentTab('HDFC')">Net Banking - HDFC</button>
+      <button id="tabSBI" onclick="switchPaymentTab('SBI')">Net Banking - SBI</button>
+      <button id="tabICICI" onclick="switchPaymentTab('ICICI')">Net Banking - ICICI</button>
+    </div>
+
+    <div id="payCOD" class="payment-content">
+      <p>Pay with Cash on Delivery. You pay when the product is delivered.</p>
+    </div>
+    <div id="payUPI" class="payment-content" style="display:none">
+      <p>Pay instantly using UPI apps like GPay, PhonePe, or Paytm.</p>
+    </div>
+    <div id="payHDFC" class="payment-content" style="display:none">
+      <p>Net Banking via HDFC. Enter your HDFC credentials at payment gateway.</p>
+    </div>
+    <div id="paySBI" class="payment-content" style="display:none">
+      <p>Net Banking via SBI. Enter your SBI credentials at payment gateway.</p>
+    </div>
+    <div id="payICICI" class="payment-content" style="display:none">
+      <p>Net Banking via ICICI. Enter your ICICI credentials at payment gateway.</p>
+    </div>
+
+    <div class="nav-btns" style="margin-top:12px">
+      <button onclick="showPage(2)" style="background:#f1f5f9;color:#0f172a">Previous</button>
+      <button onclick="placeOrder()">Place Order</button>
+    </div>
+  </div>
+</section>
+
+<!-- Page 4: Order Placed -->
+<section class="page" id="page4">
+  <div class="card" style="text-align:center">
+    <h2>🎉 Order Placed!</h2>
+    <p class="muted">Thanks — your order was placed successfully.</p>
+    <div style="margin-top:12px">
+      <button onclick="showPage(5)">Track Order</button>
+      <button onclick="showPage(1)" style="background:#f1f5f9;color:#0f172a;margin-left:8px">Continue Shopping</button>
+    </div>
+  </div>
+</section>
+
+<!-- Page 5: Tracking -->
+<section class="page" id="page5">
+  <h2>Order Tracking</h2>
+  <div class="card">
+    <div class="tracking-step done">✅ Details filled</div>
+    <div class="tracking-step done">✅ Order confirmed</div>
+    <div class="tracking-step done">✅ Shipped out</div>
+    <div class="tracking-step">🚚 Out for delivery (expected to reach your city soon)</div>
+    <div class="tracking-step">📦 Expected delivery date: <strong id="delivery-date"></strong></div>
+  </div>
+</section>
+
+<!-- Page 6: My Account -->
+<section class="page" id="page6">
+  <h2>👤 My Account</h2>
+  <div class="card">
+    <div class="account-tabs">
+      <button id="tabProfile" class="active" onclick="switchAcc('profile')">Profile</button>
+      <button id="tabAddresses" onclick="switchAcc('addresses')">Addresses</button>
+      <button id="tabPayments" onclick="switchAcc('payments')">Payments</button>
+    </div>
+
+    <div id="accProfile">
+      <div style="display:flex;gap:12px;align-items:center">
+        <div style="width:72px;height:72px;border-radius:12px;background:linear-gradient(90deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;color:white;font-weight:700">A</div>
+        <div>
+          <div><strong id="uName">Guest User</strong></div>
+          <div class="small-muted" id="uPhone">Not logged</div>
+        </div>
+      </div>
+      <div style="margin-top:12px">
+        <button onclick="editProfile()">Edit Profile</button>
+      </div>
+    </div>
+
+    <div id="accAddresses" style="display:none;margin-top:12px">
+      <ul id="addressList" class="list"></ul>
+      <div style="margin-top:8px"><button onclick="addAddress()">Add Address</button></div>
+    </div>
+
+    <div id="accPayments" style="display:none;margin-top:12px">
+      <ul id="paymentList" class="list"></ul>
+      <div style="margin-top:8px"><button onclick="addPayment()">Add Card</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- Page 7: Menu -->
+<section class="page" id="page7">
+  <h2>☰ Menu</h2>
+  <div id="menu-content"></div>
+</section>
+
+<!-- Page 8: Cart -->
+<section class="page" id="page8">
+  <h2>🛒 Your Cart</h2>
+  <div id="cart-items" class="cart-list"></div>
+  <div id="cart-total" class="total-row"></div>
+  <div class="nav-btns">
+    <button onclick="showPage(1)" style="background:#f1f5f9;color:#0f172a">Continue Shopping</button>
+    <button onclick="showPage(2)">Proceed to Checkout</button>
+  </div>
+</section>
+
+<canvas class="confetti" id="confetti"></canvas>
+
+<div class="bottom-nav">
+  <div onclick="showPage(1)" id="nav1" class="active"><span>🏠</span>Home</div>
+  <div onclick="showPage(6)" id="nav6"><span>👤</span>You</div>
+  <div onclick="showPage(3)" id="nav3"><span>💳</span>Wallet</div>
+  <div onclick="showPage(8)" id="nav8"><span>🛒</span>Cart</div>
+  <div onclick="showPage(7)" id="nav7"><span>☰</span>Menu</div>
+</div>
+
+<script>
+// --- Data ---
+const products = [
+  {id:'p1',name:'Banana (1kg)',price:40,img:'https://upload.wikimedia.org/wikipedia/commons/8/8a/Banana-Single.jpg'},
+  {id:'p2',name:'Apple (1kg)',price:120,img:'https://upload.wikimedia.org/wikipedia/commons/1/15/Red_Apple.jpg'},
+  {id:'p3',name:'Potato (1kg)',price:30,img:'https://upload.wikimedia.org/wikipedia/commons/a/ab/Patates.jpg'},
+  {id:'p4',name:'Mango (1kg)',price:150,img:'https://upload.wikimedia.org/wikipedia/commons/9/90/Hapus_Mango.jpg'}
+];
+
+const categories = {
+  Fruits:[{id:'f1',name:'Apple',price:120,img:'https://upload.wikimedia.org/wikipedia/commons/1/15/Red_Apple.jpg'},{id:'f2',name:'Banana',price:40,img:'https://upload.wikimedia.org/wikipedia/commons/8/8a/Banana-Single.jpg'},{id:'f3',name:'Mango',price:150,img:'https://upload.wikimedia.org/wikipedia/commons/9/90/Hapus_Mango.jpg'},{id:'f4',name:'Orange',price:80,img:'https://upload.wikimedia.org/wikipedia/commons/c/c4/Orange-Fruit-Pieces.jpg'}],
+  Vegetables:[{id:'v1',name:'Potato',price:30,img:'https://upload.wikimedia.org/wikipedia/commons/a/ab/Patates.jpg'},{id:'v2',name:'Tomato',price:35,img:'https://upload.wikimedia.org/wikipedia/commons/8/88/Tomato_je.jpg'},{id:'v3',name:'Onion',price:45,img:'https://upload.wikimedia.org/wikipedia/commons/4/4c/Onions.jpg'}],
+  Flour:[{id:'fl1',name:'Wheat Flour (1kg)',price:45,img:'https://upload.wikimedia.org/wikipedia/commons/6/6b/Atta.jpg'},{id:'fl2',name:'Maida (1kg)',price:50,img:'https://upload.wikimedia.org/wikipedia/commons/5/52/Flour.jpg'}],
+  Dairy:[{id:'d1',name:'Milk (1L)',price:60,img:'https://upload.wikimedia.org/wikipedia/commons/a/a4/Glass_of_milk.jpg'},{id:'d2',name:'Curd (500g)',price:50,img:'https://upload.wikimedia.org/wikipedia/commons/5/52/Curd.jpg'}],
+  Snacks:[{id:'s1',name:'Potato Chips',price:30,img:'https://upload.wikimedia.org/wikipedia/commons/8/88/Potato_chips.jpg'},{id:'s2',name:'Nuts Pack',price:200,img:'https://upload.wikimedia.org/wikipedia/commons/3/3b/Nuts.jpg'}]
+};
+
+let cart = [];
+let user = {name:'Guest User',phone:''};
+
+// --- Functions ---
+function showPage(num){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page'+num).classList.add('active');
+  document.querySelectorAll('.bottom-nav div').forEach(d=>d.classList.remove('active'));
+  const navMap={1:1,6:6,3:3,8:8,7:7};
+  if(navMap[num]) document.getElementById('nav'+num).classList.add('active');
+  updateCartCount();
+}
+
+function updateCartCount(){
+  document.getElementById('cart-count').innerText=cart.length;
+}
+
+function renderProducts(){
+  const list=document.getElementById('product-list'); 
+  list.innerHTML='';
+  products.forEach(p=>{
+    const div=document.createElement('div'); 
+    div.className='product';
+    div.innerHTML=`
+      <img src="${p.img}">
+      <h3>${p.name}</h3>
+      <p>₹${p.price}</p>
+      <button onclick="addToCart('${p.id}')">Add to Cart</button>
+      <button class="buy-btn" style="margin-top:6px" onclick="addToCart('${p.id}'); showPage(8)">Buy Now</button>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function addToCart(id){
+  const prod=products.find(p=>p.id===id);
+  if(prod) cart.push(prod);
+  updateCartCount();
+  renderCart();
+}
+
+function renderCart(){
+  const container=document.getElementById('cart-items');
+  container.innerHTML='';
+  let total=0;
+  cart.forEach((item,index)=>{
+    total+=item.price;
+    const div=document.createElement('div');
+    div.className='cart-item';
+    div.innerHTML=`
+      <div class="item-left">
+        <img src="${item.img}">
+        <div>${item.name}</div>
+      </div>
+      <div>
+        ₹${item.price}
+      </div>
+    `;
+    container.appendChild(div);
+  });
+  document.getElementById('cart-total').innerText='Total: ₹'+total;
+}
+
+// --- Login ---
+function doLogin(){
+  const name=document.getElementById('loginName').value.trim();
+  const phone=document.getElementById('loginPhone').value.trim();
+  if(name && phone){user={name,phone};document.getElementById('uName').innerText=name;document.getElementById('uPhone').innerText=phone;showPage(1);}
+}
+
+function skipLogin(){showPage(1);}
+function switchPaymentTab(tab){document.querySelectorAll('.payment-content').forEach(c=>c.style.display='none');document.getElementById('pay'+tab).style.display='block';document.querySelectorAll('.payment-tabs button').forEach(b=>b.classList.remove('active'));document.getElementById('tab'+tab).classList.add('active');}
+function placeOrder(){cart=[];updateCartCount();showPage(4);}
+function switchAcc(tab){document.getElementById('accProfile').style.display='none';document.getElementById('accAddresses').style.display='none';document.getElementById('accPayments').style.display='none';document.getElementById('tabProfile').classList.remove('active');document.getElementById('tabAddresses').classList.remove('active');document.getElementById('tabPayments').classList.remove('active');if(tab==='profile'){document.getElementById('accProfile').style.display='block';document.getElementById('tabProfile').classList.add('active');}else if(tab==='addresses'){document.getElementById('accAddresses').style.display='block';document.getElementById('tabAddresses').classList.add('active');}else{document.getElementById('accPayments').style.display='block';document.getElementById('tabPayments').classList.add('active');}}
+function editProfile(){alert('Edit profile clicked');}
+function addAddress(){alert('Add Address clicked');}
+function addPayment(){alert('Add Payment clicked');}
+
+// --- Init ---
+renderProducts();
+showPage(0);
+</script>
+</body>
+</html>
